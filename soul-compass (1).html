@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魂の羅針盤</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#0d1017;color:#ddd6c4;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:14px;line-height:1.7;min-height:100vh;}
+:root{
+  --bg:#0d1017;--card:#1a2035;--inp:#252e45;
+  --gold:#c8a96e;--goldL:#e8d4a0;--goldD:rgba(200,169,110,0.4);
+  --border:rgba(200,169,110,0.2);--text:#ddd6c4;--textD:rgba(220,210,190,0.6);
+  --accent:#7eb8c8;--accentD:rgba(126,184,200,0.3);
+}
+/* ── STARS ── */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 20% 30%,rgba(30,40,90,.5) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 70%,rgba(20,50,70,.4) 0%,transparent 55%);}
+#stars::before{content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at  8% 12%,rgba(255,255,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 22% 38%,rgba(255,255,255,.45) 0%,transparent 100%),
+    radial-gradient(2px 2px at 47% 18%,rgba(255,255,255,.55) 0%,transparent 100%),
+    radial-gradient(1px 1px at 68% 58%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 83%  9%,rgba(255,255,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 14% 78%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(2px 2px at 59% 83%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 91% 43%,rgba(255,255,255,.45) 0%,transparent 100%),
+    radial-gradient(1px 1px at 37% 67%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 73% 28%,rgba(255,255,255,.45) 0%,transparent 100%);}
+
+/* ── LAYOUT ── */
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:48px 18px 100px;}
+
+/* ── API KEY SCREEN ── */
+#api-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;position:relative;z-index:1;}
+.api-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px 36px;max-width:480px;width:100%;text-align:center;}
+.api-box h2{font-family:'Shippori Mincho',serif;font-size:22px;color:var(--goldL);margin-bottom:8px;letter-spacing:.08em;}
+.api-box p{font-size:13px;color:var(--textD);line-height:1.85;margin-bottom:24px;}
+.api-box input{width:100%;background:var(--inp);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;padding:12px 16px;outline:none;margin-bottom:16px;letter-spacing:.05em;}
+.api-box input:focus{border-color:var(--goldD);}
+.api-link{font-size:12px;color:var(--accent);text-decoration:none;display:block;margin-bottom:20px;}
+.api-link:hover{text-decoration:underline;}
+
+/* ── MAIN ── */
+#main-screen{display:none;}
+
+/* ── HEADER ── */
+.hdr{text-align:center;margin-bottom:52px;animation:fadeU .9s ease both;}
+.hdr-eye{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;letter-spacing:5px;color:rgba(200,169,110,.5);margin-bottom:12px;}
+.hdr h1{font-family:'Shippori Mincho',serif;font-size:clamp(28px,5vw,46px);font-weight:600;color:var(--goldL);letter-spacing:.1em;}
+.gold-rule{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto;}
+.hdr-sub{font-size:13px;color:var(--textD);line-height:1.9;}
+
+/* ── COMMON INFO CARD ── */
+.info-card{background:var(--card);border:1px solid rgba(200,169,110,.3);border-radius:12px;padding:26px 26px 22px;margin-bottom:18px;}
+.info-title{font-family:'Shippori Mincho',serif;font-size:15px;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.info-sub{font-size:11px;color:var(--textD);font-weight:300;}
+
+/* ── STEP CARDS ── */
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+.step-hdr{display:flex;align-items:center;gap:14px;padding:18px 22px;cursor:pointer;user-select:none;background:var(--card);}
+.step-hdr:hover{background:rgba(255,255,255,.02);}
+.step-num{width:32px;height:32px;border-radius:50%;border:1px solid var(--goldD);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold);flex-shrink:0;transition:all .3s;}
+.step.done .step-num{background:rgba(200,169,110,.3);border-color:var(--gold);font-size:12px;}
+.step-meta{flex:1;min-width:0;}
+.step-title{font-family:'Shippori Mincho',serif;font-size:15px;font-weight:500;color:var(--text);}
+.step-hint{font-size:11px;color:var(--textD);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.step-tag{font-size:10px;padding:3px 10px;border-radius:10px;border:1px solid var(--border);color:var(--textD);flex-shrink:0;}
+.step-tag.rec{border-color:rgba(200,169,110,.35);color:var(--goldD);}
+.chevron{color:var(--textD);font-size:11px;transition:transform .3s;flex-shrink:0;}
+.step.open .chevron{transform:rotate(180deg);}
+.step-body{display:none;padding:20px 22px 24px;border-top:1px solid rgba(200,169,110,.1);background:var(--card);animation:fadeIn .2s ease;}
+.step.open .step-body{display:block;}
+
+/* ── FORM ── */
+.flabel{display:block;font-size:11px;color:var(--goldD);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 7px;}
+.flabel.first{margin-top:0;}
+.fnote{font-size:12px;color:var(--textD);line-height:1.85;margin-bottom:14px;}
+.period-lbl{font-size:12px;color:var(--accent);margin:0 0 8px;display:block;}
+input[type=text],input[type=date],input[type=time],input[type=password],textarea{
+  width:100%;background:var(--inp);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:inherit;font-weight:300;font-size:13.5px;
+  padding:10px 14px;outline:none;-webkit-appearance:none;transition:border-color .25s;}
+input:focus,textarea:focus{border-color:var(--goldD);}
+input::placeholder,textarea::placeholder{color:rgba(220,210,190,.3);}
+textarea{resize:vertical;line-height:1.8;}
+.hdivider{border:none;border-top:1px solid rgba(200,169,110,.1);margin:16px 0;}
+.dim-lbl{font-size:11px;color:var(--textD);margin:14px 0 7px;}
+
+/* ── SKIP TOGGLE ── */
+.skip-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.skip-lbl{font-size:12px;color:var(--textD);}
+.tog{position:relative;width:36px;height:21px;background:var(--inp);border-radius:11px;border:1px solid var(--border);cursor:pointer;transition:background .3s;flex-shrink:0;}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:rgba(220,210,190,.4);transition:left .25s,background .25s;}
+.tog.on{background:rgba(200,169,110,.3);border-color:var(--goldD);}
+.tog.on::after{left:19px;background:var(--goldL);}
+.skip-body{transition:opacity .25s;}
+.skip-body.off{opacity:.2;pointer-events:none;}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.chip{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--textD);font-size:12.5px;font-family:inherit;cursor:pointer;transition:all .2s;line-height:1;}
+.chip:hover{border-color:var(--goldD);color:var(--text);}
+.chip.on{background:rgba(200,169,110,.25);border-color:var(--gold);color:var(--goldL);}
+.chip-col{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+.chip-col .chip{border-radius:8px;padding:9px 14px;text-align:left;line-height:1.5;}
+
+/* ── BUTTONS ── */
+.btn-gold{width:100%;padding:12px;background:transparent;border:1px solid var(--goldD);border-radius:8px;color:var(--gold);font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;margin-top:18px;transition:all .3s;}
+.btn-gold:hover{background:rgba(200,169,110,.15);color:var(--goldL);}
+.btn-accent{width:100%;padding:12px;background:transparent;border:1px solid var(--accentD);border-radius:8px;color:var(--accent);font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;margin-top:16px;transition:all .3s;}
+.btn-accent:hover{background:rgba(126,184,200,.15);}
+.btn-go{padding:17px 52px;background:rgba(200,169,110,.1);border:1px solid var(--gold);border-radius:40px;color:var(--goldL);font-family:inherit;font-size:17px;letter-spacing:.15em;cursor:pointer;transition:all .4s;}
+.btn-go:hover{box-shadow:0 0 36px rgba(200,169,110,.22);transform:translateY(-2px);}
+.btn-go:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-copy{padding:6px 14px;background:transparent;border:1px solid rgba(200,169,110,.25);border-radius:6px;color:var(--textD);font-size:11.5px;font-family:inherit;cursor:pointer;transition:all .2s;float:right;}
+.btn-copy:hover{border-color:var(--goldD);color:var(--gold);}
+.btn-copy.copied{border-color:var(--accent);color:var(--accent);}
+.btn-all-copy{width:100%;padding:13px;background:rgba(126,184,200,.06);border:1px solid rgba(126,184,200,.25);border-radius:8px;color:var(--accent);font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;margin-top:8px;transition:all .3s;}
+.btn-all-copy:hover{background:rgba(126,184,200,.12);}
+
+/* ── ANALYZE SECTION ── */
+.analyze-wrap{margin-top:40px;text-align:center;}
+.notice{background:rgba(200,169,110,.05);border:1px solid rgba(200,169,110,.13);border-radius:8px;padding:14px 18px;font-size:12px;color:var(--textD);line-height:1.9;margin-bottom:24px;text-align:left;}
+
+/* ── RESULTS ── */
+.rcard{background:var(--card);border:1px solid rgba(200,169,110,.2);border-radius:12px;padding:26px 28px;margin-bottom:14px;}
+.rcard-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.rcard-title h3{font-family:'Shippori Mincho',serif;font-size:16px;color:var(--gold);letter-spacing:.05em;}
+.rtext{font-size:13.5px;line-height:2.05;color:var(--text);white-space:pre-wrap;}
+
+/* ── ALIGNMENT ── */
+.align-inner{text-align:center;padding:28px 16px;}
+.align-eye{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--textD);letter-spacing:4px;margin-bottom:14px;}
+.align-big{display:flex;align-items:flex-end;justify-content:center;gap:2px;line-height:1;}
+.align-n{font-family:'Shippori Mincho',serif;font-size:80px;font-weight:600;color:var(--goldL);line-height:1;}
+.align-pct{font-size:34px;color:var(--gold);padding-bottom:8px;}
+.align-bar-bg{width:100%;height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin:20px 0 12px;overflow:hidden;}
+.align-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--gold));width:0%;transition:width 1.6s cubic-bezier(.16,1,.3,1);}
+.align-lbl{font-family:'Shippori Mincho',serif;font-size:15px;color:var(--goldL);margin-bottom:8px;}
+.align-desc{font-size:13px;color:var(--textD);line-height:1.9;}
+
+/* ── QA ── */
+.qa-item{padding:16px 0;border-bottom:1px solid rgba(200,169,110,.1);}
+.qa-item:last-of-type{border-bottom:none;}
+.qa-q{font-size:13px;color:var(--accent);margin-bottom:10px;line-height:1.8;}
+
+/* ── FINAL CARD ── */
+.final-card{background:#162030;border:1px solid rgba(126,184,200,.25);border-radius:12px;padding:32px 28px;margin-bottom:14px;}
+.final-card h3{font-family:'Shippori Mincho',serif;font-size:18px;color:var(--goldL);text-align:center;letter-spacing:.1em;margin-bottom:20px;}
+
+/* ── LOADING / ERROR ── */
+.ld{display:flex;align-items:center;gap:10px;color:var(--textD);font-size:13px;padding:12px 0;}
+.spinner{width:17px;height:17px;border-radius:50%;border:2px solid rgba(200,169,110,.2);border-top-color:var(--gold);animation:spin .8s linear infinite;flex-shrink:0;}
+.err{color:#e08080;font-size:13px;padding:10px 0;line-height:1.7;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeU{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#0d1017;}
+::-webkit-scrollbar-thumb{background:rgba(200,169,110,.25);border-radius:3px;}
+
+@media(max-width:560px){
+  .wrap{padding:36px 14px 80px;}
+  .info-card,.step-body{padding-left:16px;padding-right:16px;}
+  .step-hdr{padding:16px 16px;}
+  .align-n{font-size:64px;}
+  .btn-go{padding:15px 36px;font-size:15px;}
+}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- ══ APIキー入力画面 ══════════════════════════════════════════ -->
+<div id="api-screen">
+  <div class="api-box">
+    <div style="font-size:24px;margin-bottom:12px;">✦</div>
+    <h2>魂の羅針盤</h2>
+    <p>利用するにはAnthropicのAPIキーが必要です。<br>入力した情報はこのブラウザ内だけで使用され、外部に送信されません。</p>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+    <a href="https://console.anthropic.com" target="_blank" class="api-link">▸ APIキーの取得方法（console.anthropic.com）</a>
+    <button class="btn-go" onclick="startApp()" style="width:100%;">診断をはじめる ›</button>
+    <p style="font-size:11px;color:rgba(220,210,190,.35);margin-top:16px;">APIキーはセッション中のみ保持され、ブラウザを閉じると消えます</p>
+  </div>
+</div>
+
+<!-- ══ メイン画面 ═════════════════════════════════════════════════ -->
+<div id="main-screen">
+<div class="wrap">
+
+  <!-- ヘッダー -->
+  <div class="hdr">
+    <span class="hdr-eye">Soul Compass</span>
+    <h1>魂の羅針盤</h1>
+    <div class="gold-rule"></div>
+    <p class="hdr-sub">複数の視点からあなたの本来の性質を読み解き、<br>一番輝ける生き方をお伝えします。</p>
+  </div>
+
+  <!-- ── 入力フォーム ── -->
+  <div id="input-section">
+
+    <!-- 共通情報 -->
+    <div class="info-card">
+      <div class="info-title">✦ 共通情報 <span class="info-sub">— 各診断で自動的に使用します</span></div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div><span class="flabel first">名前（漢字）</span><input type="text" id="nameK" placeholder="山田 太郎"></div>
+        <div><span class="flabel first">名前（ひらがな）</span><input type="text" id="nameR" placeholder="やまだ たろう"></div>
+        <div><span class="flabel first">生年月日</span><input type="date" id="bd"></div>
+        <div><span class="flabel first">出生時刻（任意）</span><input type="time" id="bt"></div>
+        <div><span class="flabel first">出生地（都市名）</span><input type="text" id="bp" placeholder="東京、大阪、札幌…"></div>
+        <div>
+          <span class="flabel first">性別</span>
+          <div class="chips" id="g-sex"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 西洋占星術 -->
+    <div class="step" id="s1">
+      <div class="step-hdr" onclick="togStep('s1')">
+        <div class="step-num">1</div>
+        <div class="step-meta"><div class="step-title">西洋占星術</div><div class="step-hint">太陽星座・月星座・アセンダント</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t1" onclick="togSkip('t1','sb1')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb1">
+          <p class="fnote">生年月日・時刻・出生地から自動計算します。出生時刻があるとより精密になります。</p>
+          <span class="flabel first">すでに知っている星座（あれば）</span>
+          <input type="text" id="aKnown" placeholder="例：牡羊座、蠍座（不明は空欄）">
+          <span class="flabel">特に知りたいテーマ</span>
+          <textarea id="aTheme" style="min-height:60px;" placeholder="例：人間関係、才能の方向性、仕事運…"></textarea>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s1')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 数秘術 -->
+    <div class="step" id="s2">
+      <div class="step-hdr" onclick="togStep('s2')">
+        <div class="step-num">2</div>
+        <div class="step-meta"><div class="step-title">数秘術</div><div class="step-hint">ライフパス・ピナクル・チャレンジナンバー</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t2" onclick="togSkip('t2','sb2')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb2">
+          <p class="fnote">生年月日から自動計算します。</p>
+          <span class="flabel first">特に知りたいこと</span>
+          <div class="chips" id="g-nint"></div>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s2')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 姓名判断 -->
+    <div class="step" id="s3">
+      <div class="step-hdr" onclick="togStep('s3')">
+        <div class="step-num">3</div>
+        <div class="step-meta"><div class="step-title">姓名判断</div><div class="step-hint">天格・人格・地格・外格・総格の五格分析</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t3" onclick="togSkip('t3','sb3')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb3">
+          <p class="fnote">入力済みの漢字名・ひらがな名から自動分析します。旧字体がある場合は補足を。</p>
+          <span class="flabel first">旧字体・別表記（あれば）</span>
+          <input type="text" id="smAlt" placeholder="例：「濱田」→「浜田」として登録、など">
+          <span class="flabel">特に知りたいこと（複数可）</span>
+          <div class="chips" id="g-smint"></div>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s3')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 動物占い -->
+    <div class="step" id="s4">
+      <div class="step-hdr" onclick="togStep('s4')">
+        <div class="step-num">4</div>
+        <div class="step-meta"><div class="step-title">動物占い・5アニマル</div><div class="step-hint">60種類の動物キャラクター ＋ 5アニマル分類</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t4" onclick="togSkip('t4','sb4')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb4">
+          <p class="fnote">生年月日から60種の動物キャラクターと5アニマル分類を算出します。</p>
+          <span class="flabel first">キャラクターを知っていますか？</span>
+          <div class="chips" id="g-ank"></div>
+          <span class="flabel">キャラクター名（知っている場合）</span>
+          <input type="text" id="anName" placeholder="例：チーター（黒）、ライオン（金）など">
+          <span class="flabel">特に知りたいこと（複数可）</span>
+          <div class="chips" id="g-anint"></div>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s4')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 5 エニアグラム -->
+    <div class="step" id="s5">
+      <div class="step-hdr" onclick="togStep('s5')">
+        <div class="step-num">5</div>
+        <div class="step-meta"><div class="step-title">エニアグラム</div><div class="step-hint">タイプ・ウィング・統合/分裂方向</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t5" onclick="togSkip('t5','sb5')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb5">
+          <span class="flabel first">タイプ番号（知っていれば）</span>
+          <div class="chips" id="g-etype"></div>
+          <span class="flabel">当てはまる特徴（複数可）</span>
+          <div class="chip-col" id="g-efeats"></div>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s5')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 6 MBTI -->
+    <div class="step" id="s6">
+      <div class="step-hdr" onclick="togStep('s6')">
+        <div class="step-num">6</div>
+        <div class="step-meta"><div class="step-title">MBTI</div><div class="step-hint">16タイプ性格診断</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t6" onclick="togSkip('t6','sb6')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb6">
+          <span class="flabel first">MBTIタイプ（知っていれば）</span>
+          <input type="text" id="mType" placeholder="例：INFP、ENTP（不明は空欄）">
+          <div class="dim-lbl">▸ エネルギーの方向</div>
+          <div class="chips" id="g-mei"></div>
+          <div class="dim-lbl" style="margin-top:12px;">▸ 情報の受け取り方</div>
+          <div class="chips" id="g-msn"></div>
+          <div class="dim-lbl" style="margin-top:12px;">▸ 意思決定の方法</div>
+          <div class="chips" id="g-mtf"></div>
+          <div class="dim-lbl" style="margin-top:12px;">▸ 生活スタイル</div>
+          <div class="chips" id="g-mjp"></div>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s6')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 7 現在の状況 -->
+    <div class="step" id="s7">
+      <div class="step-hdr" onclick="togStep('s7')">
+        <div class="step-num">7</div>
+        <div class="step-meta"><div class="step-title">現在の状況・悩み</div><div class="step-hint">今のあなたを教えてください</div></div>
+        <span class="step-tag rec">推奨</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <span class="flabel first">現在の仕事・役割</span>
+        <input type="text" id="work" placeholder="例：会社員・営業、フリーランス、子育て中…">
+        <span class="flabel">今、一番悩んでいること・知りたいこと</span>
+        <textarea id="worry" style="min-height:80px;" placeholder="例：このまま今の仕事を続けていいのか迷っている。自分に向いている生き方がわからない。"></textarea>
+        <span class="flabel">理想の生き方・ありたい姿</span>
+        <textarea id="ideal" style="min-height:80px;" placeholder="例：自分らしく働きたい。誰かの役に立ちながら自由でいたい。"></textarea>
+        <button class="btn-gold" onclick="doneStep('s7')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 8 自分史 -->
+    <div class="step" id="s8">
+      <div class="step-hdr" onclick="togStep('s8')">
+        <div class="step-num">8</div>
+        <div class="step-meta"><div class="step-title">自分史・原体験</div><div class="step-hint">占いで出た特性と照合し、整合率の精度を高めます</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t8" onclick="togSkip('t8','sb8')"></div><span class="skip-lbl">このステップをスキップする</span></div>
+        <div id="sb8">
+          <p class="fnote">思い出せる範囲で構いません。書けば書くほど整合率の精度が上がります。</p>
+          <span class="period-lbl">▸ 幼少期〜小学生（好きだったこと・得意だったこと）</span>
+          <textarea id="hChild" style="min-height:76px;" placeholder="例：一人でレゴをひたすら作っていた。虫が好きで図鑑を読み込んでいた…"></textarea>
+          <hr class="hdivider">
+          <span class="period-lbl">▸ 中学〜高校（印象に残っている出来事・感情が動いた体験）</span>
+          <textarea id="hTeen" style="min-height:76px;" placeholder="例：文化祭でリーダーをやって充実感があった。ある先生の言葉が今でも残っている…"></textarea>
+          <hr class="hdivider">
+          <span class="period-lbl">▸ 社会人〜現在（転機になった出来事・今の自分に影響している体験）</span>
+          <textarea id="hAdult" style="min-height:76px;" placeholder="例：最初の仕事で失敗したが立て直した経験。独立を決意したきっかけ…"></textarea>
+          <hr class="hdivider">
+          <span class="period-lbl">▸ 繰り返し現れるパターン・自分のくせ</span>
+          <textarea id="hPat" style="min-height:68px;" placeholder="例：いつも新しいことを始めると熱中するが飽きやすい。土壇場に強いと言われる…"></textarea>
+          <hr class="hdivider">
+          <span class="period-lbl">▸ 最も輝いていた瞬間・「これが自分だ」と感じた瞬間</span>
+          <textarea id="hPeak" style="min-height:68px;" placeholder="例：チームで一つのものを作り上げたとき。誰も解けなかった問題を自力で解いたとき…"></textarea>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s8')">保存して次へ ›</button>
+      </div>
+    </div>
+
+    <!-- STEP 9 ストレングスファインダー -->
+    <div class="step" id="s9">
+      <div class="step-hdr" onclick="togStep('s9')">
+        <div class="step-num">9</div>
+        <div class="step-meta"><div class="step-title">ストレングスファインダー</div><div class="step-hint">Gallup 社の強み診断（受けた方のみ）</div></div>
+        <span class="step-tag">任意</span><span class="chevron">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="skip-row"><div class="tog" id="t9" onclick="togSkip('t9','sb9')"></div><span class="skip-lbl">スキップする（未受診の方）</span></div>
+        <div id="sb9">
+          <p class="fnote">gallup.com で受診できます。TOP5の資質名を入力してください。</p>
+          <span class="flabel first">TOP 5 の資質</span>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <input type="text" id="sf1" placeholder="1位">
+            <input type="text" id="sf2" placeholder="2位">
+            <input type="text" id="sf3" placeholder="3位">
+            <input type="text" id="sf4" placeholder="4位">
+            <input type="text" id="sf5" placeholder="5位">
+          </div>
+          <span class="flabel">資質についての自己コメント（任意）</span>
+          <textarea id="sfC" style="min-height:68px;" placeholder="例：「最上志向」は当てはまるが「競争性」は意外だった、など"></textarea>
+        </div>
+        <button class="btn-gold" onclick="doneStep('s9')">保存して完了 ›</button>
+      </div>
+    </div>
+
+    <!-- 分析ボタン -->
+    <div class="analyze-wrap">
+      <div class="notice">
+        ✦ ステップはすべて任意です。入力が多いほど精度が上がります。<br>
+        とくに <strong style="color:var(--gold);">自分史（STEP 8）</strong> があると整合率の精度が大幅に上がります。<br>
+        分析には1〜2分ほどかかります。
+      </div>
+      <button class="btn-go" id="btn-go" onclick="startAnalysis()">✦ 魂の羅針盤を起動する ✦</button>
+    </div>
+  </div><!-- /input-section -->
+
+  <!-- ── 結果エリア ── -->
+  <div id="result-section" style="display:none;">
+
+    <!-- フェーズ1: 本来の性質 -->
+    <div class="rcard" id="c-nature" style="display:none;">
+      <div class="rcard-title">
+        <h3>✦ あなたの本来の性質</h3>
+        <button class="btn-copy" onclick="copyText('t-nature',this)">コピー</button>
+      </div>
+      <div id="ld-nature" class="ld"><div class="spinner"></div>複数の診断を統合し、読み解いています…</div>
+      <div class="rtext" id="t-nature" style="display:none;"></div>
+    </div>
+
+    <!-- フェーズ2: 整合率 -->
+    <div class="rcard" id="c-align" style="display:none;">
+      <div class="rcard-title"><h3>✦ 本来の自分との整合率</h3></div>
+      <div id="ld-align" class="ld"><div class="spinner"></div>整合率を計測しています…</div>
+      <div id="align-out" style="display:none;">
+        <div class="align-inner">
+          <span class="align-eye">alignment score</span>
+          <div class="align-big">
+            <span class="align-n" id="align-num">0</span>
+            <span class="align-pct">%</span>
+          </div>
+          <div class="align-bar-bg"><div class="align-bar" id="align-bar"></div></div>
+          <div class="align-lbl" id="align-lbl"></div>
+          <div class="align-desc" id="align-desc"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- フェーズ3: 深掘り質問 -->
+    <div class="rcard" id="c-qa" style="display:none;">
+      <div class="rcard-title"><h3>✦ 3つの深掘り質問</h3></div>
+      <div id="ld-qa" class="ld"><div class="spinner"></div>質問を生成しています…</div>
+      <div id="qa-inner" style="display:none;">
+        <p style="font-size:12.5px;color:var(--textD);line-height:1.9;margin-bottom:16px;">直感で、思ったままに答えてください。</p>
+        <div id="qa-list"></div>
+        <button class="btn-accent" id="btn-final" onclick="getFinal()">回答をもとに、最終アドバイスを受け取る ›</button>
+      </div>
+    </div>
+
+    <!-- フェーズ4: 最終アドバイス -->
+    <div class="final-card" id="c-final" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h3 style="font-family:'Shippori Mincho',serif;font-size:18px;color:var(--goldL);letter-spacing:.1em;flex:1;text-align:center;">✦ あなたが一番輝ける生き方</h3>
+        <button class="btn-copy" onclick="copyText('t-final',this)" style="flex-shrink:0;">コピー</button>
+      </div>
+      <div id="ld-final" class="ld"><div class="spinner"></div>あなたへのアドバイスを紡いでいます…</div>
+      <div class="rtext" id="t-final" style="display:none;"></div>
+    </div>
+
+    <!-- 全結果まとめてコピー -->
+    <div id="all-copy-wrap" style="display:none;">
+      <button class="btn-all-copy" onclick="copyAll()">📋 全結果をまとめてコピー</button>
+    </div>
+
+    <div id="err-msg" class="err" style="display:none;"></div>
+
+    <button class="btn-gold" onclick="backToInput()" style="margin-top:8px;">← 入力に戻る</button>
+  </div><!-- /result-section -->
+
+</div><!-- /wrap -->
+</div><!-- /main-screen -->
+
+<script>
+// ══ State ═══════════════════════════════════════════════════════
+let API_KEY = '';
+const picks = {};    // single select
+const multis = {};   // multi select
+const skips = {};    // skip toggles
+
+// ══ APIキー画面 ════════════════════════════════════════════════
+function startApp() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    alert('正しいAPIキーを入力してください（sk-ant- から始まります）');
+    return;
+  }
+  API_KEY = key;
+  document.getElementById('api-screen').style.display = 'none';
+  document.getElementById('main-screen').style.display = 'block';
+  initChips();
+}
+
+// ══ チップ初期化 ════════════════════════════════════════════════
+function initChips() {
+  makeChips('g-sex',    ['男性','女性','回答しない'], false);
+  makeChips('g-nint',   ['人生のテーマ','才能・強み','挑戦・課題','時期のタイミング'], false);
+  makeChips('g-smint',  ['運勢・総合運','仕事運・社会運','対人・恋愛運','内面・本質','名前との相性'], true);
+  makeChips('g-ank',    ['知っている','知らない'], false);
+  makeChips('g-anint',  ['基本性格・特徴','仕事・適職','人間関係・相性','5アニマル分類','行動パターン'], true);
+  makeChips('g-etype',  ['タイプ1','タイプ2','タイプ3','タイプ4','タイプ5','タイプ6','タイプ7','タイプ8','タイプ9','不明'], false);
+  makeChipsCol('g-efeats', [
+    '完璧主義で細部が気になる',
+    '人の役に立ちたい気持ちが強い',
+    '成果・成功にこだわりがある',
+    '自分の個性・感情を大切にしている',
+    '知識・情報収集に喜びを感じる',
+    '安心・安全を大切にする',
+    '新しい体験・自由を求めている',
+    '強さ・主導権を持ちたい',
+    '平和・調和を最優先にしている',
+  ]);
+  makeChips('g-mei', [
+    '外向き（E） — 人と話すと元気になる',
+    '内向き（I） — 一人の時間で回復する',
+  ], false);
+  makeChips('g-msn', [
+    '現実・具体・事実重視（S）',
+    '直感・パターン・可能性重視（N）',
+  ], false);
+  makeChips('g-mtf', [
+    '論理・分析で決める（T）',
+    '価値観・人への影響で決める（F）',
+  ], false);
+  makeChips('g-mjp', [
+    '計画的・決定的（J）',
+    '柔軟・探索的（P）',
+  ], false);
+}
+
+function makeChips(gid, options, multi) {
+  const wrap = document.getElementById(gid);
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = opt;
+    btn.onclick = () => toggleChip(gid, btn, opt, multi);
+    wrap.appendChild(btn);
+  });
+}
+
+function makeChipsCol(gid, options) {
+  const wrap = document.getElementById(gid);
+  wrap.className = 'chip-col';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = opt;
+    btn.onclick = () => toggleChip(gid, btn, opt, true);
+    wrap.appendChild(btn);
+  });
+}
+
+function toggleChip(gid, btn, val, multi) {
+  if (multi) {
+    btn.classList.toggle('on');
+    if (!multis[gid]) multis[gid] = [];
+    if (btn.classList.contains('on')) multis[gid].push(val);
+    else multis[gid] = multis[gid].filter(v => v !== val);
+  } else {
+    document.querySelectorAll('#' + gid + ' .chip').forEach(b => b.classList.remove('on'));
+    btn.classList.toggle('on');
+    picks[gid] = btn.classList.contains('on') ? val : '';
+  }
+}
+
+// ══ ステップ操作 ════════════════════════════════════════════════
+function togStep(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function doneStep(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  el.classList.add('done');
+  el.querySelector('.step-num').textContent = '✓';
+  const steps = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+  const idx = steps.indexOf(id);
+  if (idx < steps.length - 1) {
+    const next = document.getElementById(steps[idx + 1]);
+    next.classList.add('open');
+    setTimeout(() => next.scrollIntoView({ behavior:'smooth', block:'start' }), 80);
+  }
+}
+
+function togSkip(tid, bid) {
+  const t = document.getElementById(tid);
+  const b = document.getElementById(bid);
+  t.classList.toggle('on');
+  b.classList.toggle('off', t.classList.contains('on'));
+  skips[bid] = t.classList.contains('on');
+}
+
+// ══ 値の取得 ════════════════════════════════════════════════════
+function v(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function collect() {
+  return {
+    nameK: v('nameK'), nameR: v('nameR'), bd: v('bd'), bt: v('bt'), bp: v('bp'),
+    sex: picks['g-sex'] || '',
+    askip:  !!skips['sb1'], aKnown: v('aKnown'), aTheme: v('aTheme'),
+    nskip:  !!skips['sb2'], nInt: picks['g-nint'] || '',
+    smskip: !!skips['sb3'], smAlt: v('smAlt'), smInt: (multis['g-smint']||[]).join('、'),
+    anskip: !!skips['sb4'], anK: picks['g-ank']||'', anName: v('anName'), anInt: (multis['g-anint']||[]).join('、'),
+    eskip:  !!skips['sb5'], eType: picks['g-etype']||'', eFeats: (multis['g-efeats']||[]).join('、'),
+    mskip:  !!skips['sb6'], mType: v('mType'),
+    mEI: picks['g-mei']||'', mSN: picks['g-msn']||'', mTF: picks['g-mtf']||'', mJP: picks['g-mjp']||'',
+    work: v('work'), worry: v('worry'), ideal: v('ideal'),
+    hskip:  !!skips['sb8'], hChild: v('hChild'), hTeen: v('hTeen'), hAdult: v('hAdult'), hPat: v('hPat'), hPeak: v('hPeak'),
+    sfskip: !!skips['sb9'], sf: [v('sf1'),v('sf2'),v('sf3'),v('sf4'),v('sf5')].filter(Boolean), sfC: v('sfC'),
+  };
+}
+
+// ══ プロンプト生成 ═══════════════════════════════════════════════
+function buildNaturePrompt(d) {
+  const L = ['あなたは深い洞察を持つ自己分析の専門家です。以下の複数の診断情報を俯瞰し、この人物が「本来持っている性質・魂の特徴」を日本語で読み解いてください。','','【共通情報】'];
+  if (d.nameK) L.push('名前（漢字）: ' + d.nameK);
+  if (d.nameR) L.push('名前（読み）: ' + d.nameR);
+  if (d.bd)    L.push('生年月日: ' + d.bd);
+  if (d.bt)    L.push('出生時刻: ' + d.bt);
+  if (d.bp)    L.push('出生地: ' + d.bp);
+  if (d.sex)   L.push('性別: ' + d.sex);
+  if (!d.askip) { L.push('','【西洋占星術】','生年月日・時刻・出生地から太陽星座・月星座・アセンダントを推定し特徴を読み解いてください。'); if(d.aKnown) L.push('既知の星座: '+d.aKnown); if(d.aTheme) L.push('関心テーマ: '+d.aTheme); }
+  if (!d.nskip) { L.push('','【数秘術】','生年月日からライフパスナンバー・ピナクル・チャレンジナンバーを算出し解釈してください。'); if(d.nInt) L.push('関心: '+d.nInt); }
+  if (!d.smskip) { L.push('','【姓名判断】','名前「'+d.nameK+'」（読み：'+d.nameR+'）の五格を画数から分析してください。'); if(d.smAlt) L.push('補足: '+d.smAlt); if(d.smInt) L.push('関心: '+d.smInt); }
+  if (!d.anskip) { L.push('','【動物占い・5アニマル】','生年月日から60種の動物キャラクターと5アニマル分類を判定し特徴を解説してください。'); if(d.anName) L.push('本人のキャラクター: '+d.anName); if(d.anInt) L.push('関心: '+d.anInt); }
+  if (!d.eskip) { L.push('','【エニアグラム】'); if(d.eType) L.push('タイプ: '+d.eType); if(d.eFeats) L.push('当てはまる特徴: '+d.eFeats); }
+  if (!d.mskip) { L.push('','【MBTI】'); if(d.mType) L.push('タイプ: '+d.mType); const dims=[d.mEI,d.mSN,d.mTF,d.mJP].filter(Boolean); if(dims.length) L.push('傾向: '+dims.join(' / ')); }
+  if (!d.sfskip && d.sf.length) { L.push('','【ストレングスファインダー TOP5】'); d.sf.forEach((s,i)=>L.push((i+1)+'位: '+s)); if(d.sfC) L.push('コメント: '+d.sfC); }
+  const hasH = !d.hskip && (d.hChild||d.hTeen||d.hAdult||d.hPat||d.hPeak);
+  if (hasH) { L.push('','【自分史・原体験】','※占いによる特性との整合性を照合する実体験データです。'); if(d.hChild) L.push('幼少期〜小学生: '+d.hChild); if(d.hTeen) L.push('中学〜高校: '+d.hTeen); if(d.hAdult) L.push('社会人〜現在: '+d.hAdult); if(d.hPat) L.push('繰り返すパターン: '+d.hPat); if(d.hPeak) L.push('最も輝いた瞬間: '+d.hPeak); }
+  if (d.work||d.worry||d.ideal) { L.push('','【現在の状況】'); if(d.work) L.push('仕事・役割: '+d.work); if(d.worry) L.push('悩み: '+d.worry); if(d.ideal) L.push('理想: '+d.ideal); }
+  L.push('','【出力指示】','上記をすべて俯瞰し、この人物の「本来の性質」を500〜700字でまとめてください。根幹にある才能・資質・エネルギー、その人らしさが発揮される環境・関わり方、行動の根底にある価値観・動機。自分史がある場合は実体験と特性の共鳴にも触れる。文体：温かく共感的に、流れる散文で。箇条書き禁止。');
+  return L.join('\n');
+}
+function buildAlignPrompt(d, nature) {
+  const hL = [];
+  if (!d.hskip) { if(d.hChild) hL.push('幼少期: '+d.hChild); if(d.hTeen) hL.push('中高生: '+d.hTeen); if(d.hAdult) hL.push('社会人: '+d.hAdult); if(d.hPat) hL.push('パターン: '+d.hPat); if(d.hPeak) hL.push('輝いた瞬間: '+d.hPeak); }
+  return `あなたは自己分析の専門家です。「本来の性質」と「実際の生き方・状況」を照らし合わせ整合率を評価してください。\n\n【本来の性質】\n${nature}\n\n${hL.length?'【自分史】\n'+hL.join('\n')+'\n\n':''}【現在の状況】\n仕事・役割: ${d.work||'未記入'}\n悩み: ${d.worry||'未記入'}\n理想: ${d.ideal||'未記入'}\n\n必ずJSONのみ返してください（他の文字不要）:\n{"score":整数0〜100,"label":"一言フレーズ15字以内","description":"スコアの根拠120〜160字"}`;
+}
+function buildQPrompt(d, nature, score) {
+  const hasH = !d.hskip && (d.hChild||d.hTeen||d.hAdult);
+  return `あなたは洞察力の鋭いコーチです。整合率（${score}%）をふまえ深い自己理解を促す質問を3つ生成してください。\n\n【本来の性質】\n${nature}\n\n【悩み】\n${d.worry||'未記入'}\n\n${hasH?'【自分史】\n輝いた瞬間: '+(d.hPeak||'—')+'\nパターン: '+(d.hPat||'—'):''}\n\n必ずJSON配列のみ返してください（他の文字不要）:\n["質問1","質問2","質問3"]\n\n条件：はい/いいえで答えられない内省を促す問い。特性と現状のギャップや一致に触れる。各40〜80字。`;
+}
+function buildFinalPrompt(d, nature, score, qas) {
+  const qaText = qas.map((qa,i)=>'Q'+(i+1)+': '+qa.q+'\nA'+(i+1)+': '+(qa.a||'（未回答）')).join('\n\n');
+  const hasH = !d.hskip && (d.hChild||d.hTeen||d.hAdult||d.hPeak);
+  return `あなたは深い洞察を持つライフコーチです。「あなたが一番輝ける生き方」を渾身のアドバイスとして書いてください。\n\n【本来の性質】\n${nature}\n\n【整合率】\n${score}%\n\n【深掘り質問への回答】\n${qaText}\n\n${hasH?'【自分史】\n輝いた瞬間: '+(d.hPeak||'—')+'\nパターン: '+(d.hPat||'—')+'\n社会人期: '+(d.hAdult||'—'):''}\n\n【悩み・理想】\n悩み: ${d.worry||'未記入'}\n理想: ${d.ideal||'未記入'}\n\n650〜950字のアドバイスを日本語で。本質的な強みと可能性を具体的に。整合率が低い場合は何を手放すといいかに触れる。自分史があれば過去の輝いた体験と結びつける。具体的な行動ヒントを1〜2個。最後は希望と力強さで締める。箇条書き禁止・流れる散文。「あなたは〜」の二人称で。`;
+}
+
+// ══ API呼び出し ════════════════════════════════════════════════
+async function callClaude(prompt, maxTokens) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-allow-browser': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens || 1200,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error('API ' + res.status + ' — ' + body.slice(0, 120));
+  }
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+// ══ 分析フロー ══════════════════════════════════════════════════
+let natureText = '', alignScore = 0, questions = [];
+
+function show(id){ document.getElementById(id).style.display='block'; }
+function hide(id){ document.getElementById(id).style.display='none'; }
+function setHTML(id,t){ document.getElementById(id).innerHTML=t; }
+function setText(id,t){ document.getElementById(id).textContent=t; }
+
+async function startAnalysis() {
+  const d = collect();
+  if (!d.nameK && !d.bd) { alert('名前または生年月日を入力してください。'); return; }
+
+  const btn = document.getElementById('btn-go');
+  btn.disabled = true; btn.textContent = '✦ 分析中… ✦';
+
+  // 入力欄はそのまま残し、結果エリアをその下に表示
+  show('result-section');
+  hide('err-msg');
+  hide('all-copy-wrap');
+  // 結果カードをリセット
+  ['c-nature','c-align','c-qa','c-final'].forEach(id => hide(id));
+  hide('t-nature'); hide('align-out'); hide('qa-inner'); hide('t-final');
+  document.getElementById('ld-nature').style.display='flex';
+  document.getElementById('ld-align').style.display='flex';
+  document.getElementById('ld-qa').style.display='flex';
+  document.getElementById('ld-final').style.display='flex';
+  document.getElementById('align-num').textContent = '0';
+  document.getElementById('align-bar').style.transition = 'none';
+  document.getElementById('align-bar').style.width = '0%';
+  setText('align-lbl',''); setText('align-desc','');
+  document.getElementById('qa-list').innerHTML = '';
+  setText('t-final','');
+  natureText = ''; alignScore = 0; questions = [];
+
+  // フェーズ1（結果エリアへスクロール）
+  show('c-nature');
+  setTimeout(() => document.getElementById('result-section').scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+  try {
+    natureText = await callClaude(buildNaturePrompt(d), 1200);
+    hide('ld-nature');
+    setText('t-nature', natureText);
+    show('t-nature');
+  } catch(e) {
+    hide('ld-nature');
+    setText('err-msg', '分析に失敗しました: ' + e.message);
+    show('err-msg');
+    btn.disabled = false; btn.textContent = '✦ 魂の羅針盤を起動する ✦';
+    return;
+  }
+
+  // フェーズ2
+  await sleep(300);
+  show('c-align');
+  try {
+    const raw = await callClaude(buildAlignPrompt(d, natureText), 400);
+    const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    alignScore = Math.min(100, Math.max(0, parseInt(parsed.score)||50));
+    hide('ld-align');
+    show('align-out');
+    animNum('align-num', 0, alignScore, 1500);
+    await sleep(150);
+    document.getElementById('align-bar').style.width = alignScore + '%';
+    setText('align-lbl', parsed.label || '');
+    setText('align-desc', parsed.description || '');
+  } catch(e) {
+    hide('ld-align');
+    setText('align-desc', '計測できませんでした');
+    show('align-out');
+  }
+
+  // フェーズ3
+  await sleep(400);
+  show('c-qa');
+  try {
+    const raw = await callClaude(buildQPrompt(d, natureText, alignScore), 600);
+    const qs = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    questions = qs;
+    hide('ld-qa');
+    const list = document.getElementById('qa-list');
+    list.innerHTML = '';
+    qs.forEach((q,i) => {
+      const div = document.createElement('div');
+      div.className = 'qa-item';
+      div.innerHTML = `<div class="qa-q">Q${i+1}. ${q}</div><textarea style="width:100%;background:var(--inp);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-weight:300;font-size:13.5px;padding:10px 14px;outline:none;resize:vertical;min-height:68px;line-height:1.8;" id="qa${i}" placeholder="思ったままに…"></textarea>`;
+      list.appendChild(div);
+    });
+    show('qa-inner');
+  } catch(e) {
+    hide('ld-qa');
+    questions = ['今の状況は、本来の自分が望んでいることと合っていると感じますか？', '過去に「これが自分らしい」と感じた瞬間はどんな状況でしたか？', '何も制約がなければ、明日から何を始めたいですか？'];
+    const list = document.getElementById('qa-list');
+    list.innerHTML = '';
+    questions.forEach((q,i) => {
+      const div = document.createElement('div');
+      div.className = 'qa-item';
+      div.innerHTML = `<div class="qa-q">Q${i+1}. ${q}</div><textarea style="width:100%;background:var(--inp);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-weight:300;font-size:13.5px;padding:10px 14px;outline:none;resize:vertical;min-height:68px;line-height:1.8;" id="qa${i}" placeholder="思ったままに…"></textarea>`;
+      list.appendChild(div);
+    });
+    show('qa-inner');
+  }
+
+  btn.disabled = false; btn.textContent = '✦ 魂の羅針盤を起動する ✦';
+}
+
+async function getFinal() {
+  const btn = document.getElementById('btn-final');
+  btn.disabled = true; btn.textContent = '送信中…';
+  const d = collect();
+  const qas = questions.map((q,i) => ({ q, a: (document.getElementById('qa'+i)||{}).value||'' }));
+
+  show('c-final');
+  document.getElementById('c-final').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  try {
+    const raw = await callClaude(buildFinalPrompt(d, natureText, alignScore, qas), 1500);
+    hide('ld-final');
+    setText('t-final', raw);
+    show('t-final');
+    show('all-copy-wrap');
+    btn.textContent = '受け取りました ✓';
+  } catch(e) {
+    hide('ld-final');
+    setText('err-msg', '最終アドバイスの生成に失敗しました: ' + e.message);
+    show('err-msg');
+    btn.disabled = false; btn.textContent = '回答をもとに、最終アドバイスを受け取る ›';
+  }
+}
+
+// ══ コピー機能 ══════════════════════════════════════════════════
+function copyText(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'コピーしました ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyAll() {
+  const parts = [];
+  const nature = document.getElementById('t-nature').textContent;
+  const score  = document.getElementById('align-num').textContent;
+  const lbl    = document.getElementById('align-lbl').textContent;
+  const desc   = document.getElementById('align-desc').textContent;
+  const final  = document.getElementById('t-final').textContent;
+  if (nature) parts.push('【あなたの本来の性質】\n' + nature);
+  if (score)  parts.push('【整合率】\n' + score + '% ' + lbl + '\n' + desc);
+  if (final)  parts.push('【あなたが一番輝ける生き方】\n' + final);
+  navigator.clipboard.writeText(parts.join('\n\n─────────────────\n\n')).then(() => {
+    const btn = document.querySelector('.btn-all-copy');
+    btn.textContent = '✓ コピーしました！';
+    setTimeout(() => btn.textContent = '📋 全結果をまとめてコピー', 2000);
+  });
+}
+
+// ══ その他 ═════════════════════════════════════════════════════
+function backToInput() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function animNum(id, from, to, dur) {
+  const el = document.getElementById(id);
+  const start = performance.now();
+  (function tick(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (t < 1) requestAnimationFrame(tick);
+  })(start);
+}
+
+// Enterキーでもstartできる
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('api-screen').style.display !== 'none') {
+    startApp();
+  }
+});
+</script>
+</body>
+</html>
